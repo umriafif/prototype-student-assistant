@@ -18,8 +18,15 @@ const _sampleChats = [
   'Component naming advice',
 ];
 
-class Sidebar extends StatelessWidget {
+class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
+
+  @override
+  State<Sidebar> createState() => _SidebarState();
+}
+
+class _SidebarState extends State<Sidebar> {
+  static int _activeChatIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +54,23 @@ class Sidebar extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _CircleButton(
-                  icon: Icons.add,
+                  icon: Icons.clear,
                   size: 22,
-                  onTap: () => _placeholder(context, 'Fitur belum tersedia'),
+                  onTap: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            _SearchPill(
-              onTap: () => _placeholder(context, 'Fitur belum tersedia'),
+            const TextField(
+              decoration: InputDecoration(
+                hintText: 'Search',
+                hintStyle: TextStyle(fontSize: 14, color: _greylight),
+                prefixIcon: Icon(Icons.search, size: 19, color: _greys),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(22)),
+                  borderSide: BorderSide(color: _border),
+                ),
+              ),
             ),
             const SizedBox(height: 18),
             _RowItem(
@@ -63,7 +78,9 @@ class Sidebar extends StatelessWidget {
               label: 'More Tools+',
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ToolMenuScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ToolMenuScreen(),
+                  ),
                 );
               },
             ),
@@ -84,8 +101,14 @@ class Sidebar extends StatelessWidget {
                   for (var i = 0; i < _sampleChats.length; i++)
                     _ChatItem(
                       title: _sampleChats[i],
-                      active: i == 0,
-                      onTap: () => _placeholder(context, 'Fitur belum tersedia'),
+                      active: _activeChatIndex == i,
+                      onTap: () {
+                        setState(() {
+                          _activeChatIndex = i;
+                          Navigator.of(context).pop();
+                          // print('Selected chat: ${_sampleChats[i]}| Index: $i');
+                        });
+                      },
                     ),
                 ],
               ),
@@ -94,12 +117,16 @@ class Sidebar extends StatelessWidget {
             _FooterRow(
               onProfile: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
+                  ),
                 );
               },
               onSettings: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
+                  ),
                 );
               },
             ),
@@ -108,12 +135,6 @@ class Sidebar extends StatelessWidget {
       ),
     );
   }
-}
-
-void _placeholder(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
 }
 
 class SidebarDrawer extends StatelessWidget {
@@ -131,39 +152,6 @@ class SidebarDrawer extends StatelessWidget {
         ),
       ),
       child: const Sidebar(),
-    );
-  }
-}
-
-class _SearchPill extends StatelessWidget {
-  const _SearchPill({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 42,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: _border),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Row(
-          children: const [
-            Expanded(
-              child: Text(
-                'Search',
-                style: TextStyle(fontSize: 14, color: _greylight),
-              ),
-            ),
-            Icon(Icons.search, size: 19, color: _greys),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -265,7 +253,7 @@ class _FooterRow extends StatelessWidget {
         const SizedBox(width: 10),
         const Expanded(
           child: Text(
-            'flippy@figma.com',
+            'user@gmail.com',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13.5, color: _greys),
