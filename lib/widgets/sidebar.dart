@@ -3,142 +3,30 @@ import 'package:flutter/material.dart';
 import '../profile.dart';
 import '../tool_menu_screen.dart';
 
-const _dark = Color(0xFF1C1C1E);
-const _border = Color(0xFFE8E8EA);
-const _greys = Color(0xFF8E8E93);
-const _greylight = Color(0xFFC2C2C6);
-const _activeBg = Color(0xFFF0F0F2);
-
-/// Sample chat titles; replace with real session data later.
-const _sampleChats = [
-  'Analog Clock React app',
-  'Simple Design System',
-  'Figma variable planning',
-  'OKCLH token algorithm',
-  'Component naming advice',
-];
-
-class Sidebar extends StatefulWidget {
-  const Sidebar({super.key});
+class SidebarDrawer extends StatefulWidget {
+  const SidebarDrawer({super.key});
 
   @override
-  State<Sidebar> createState() => _SidebarState();
+  State<SidebarDrawer> createState() => _SidebarDrawerState();
 }
 
-class _SidebarState extends State<Sidebar> {
-  static int _activeChatIndex = 0;
+class _SidebarDrawerState extends State<SidebarDrawer> {
+  static int _chatAktif = 0;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Student Assistant',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w700,
-                      color: _dark,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _CircleButton(
-                  icon: Icons.clear,
-                  size: 22,
-                  onTap: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const TextField(
-              decoration: InputDecoration(
-                hintText: 'Search',
-                hintStyle: TextStyle(fontSize: 14, color: _greylight),
-                prefixIcon: Icon(Icons.search, size: 19, color: _greys),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(22)),
-                  borderSide: BorderSide(color: _border),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _RowItem(
-              icon: Icons.grid_view_rounded,
-              label: 'More Tools+',
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ToolMenuScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Chats',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: _greys,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  for (var i = 0; i < _sampleChats.length; i++)
-                    _ChatItem(
-                      title: _sampleChats[i],
-                      active: _activeChatIndex == i,
-                      onTap: () {
-                        setState(() {
-                          _activeChatIndex = i;
-                          Navigator.of(context).pop();
-                          // print('Selected chat: ${_sampleChats[i]}| Index: $i');
-                        });
-                      },
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _FooterRow(
-              onProfile: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ProfileScreen(),
-                  ),
-                );
-              },
-              onSettings: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ProfileScreen(),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+  final List<String> _daftarChat = [
+    'Analog Clock React app',
+    'Simple Design System',
+    'Figma variable planning',
+    'OKCLH token algorithm',
+    'Component naming advice',
+  ];
+
+  void _bukaProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ProfileScreen()),
     );
   }
-}
-
-class SidebarDrawer extends StatelessWidget {
-  const SidebarDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -151,144 +39,209 @@ class SidebarDrawer extends StatelessWidget {
           bottomRight: Radius.circular(4),
         ),
       ),
-      child: const Sidebar(),
-    );
-  }
-}
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Student Assistant',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1C1C1E),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
 
-class _RowItem extends StatelessWidget {
-  const _RowItem({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFF8E8E93)),
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Color(0xFF1C1C1E),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Search',
+                  hintStyle: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFFC2C2C6),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: Color(0xFF8E8E93),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: const BorderSide(color: Color(0xFFE8E8EA)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    borderSide: const BorderSide(color: Color(0xFFE8E8EA)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        children: [
-          Icon(icon, size: 19, color: _dark),
-          const SizedBox(width: 10),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-              color: _dark,
-            ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ToolMenuScreen(),
+                    ),
+                  );
+                },
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.grid_view_rounded,
+                      size: 20,
+                      color: Color(0xFF1C1C1E),
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'More Tools+',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1C1C1E),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              const Text(
+                'Chats',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF8E8E93),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              Expanded(
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: _daftarChat.length,
+                  itemBuilder: (context, index) {
+                    bool aktif = _chatAktif == index;
+
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _chatAktif = index;
+                        });
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        decoration: BoxDecoration(
+                          color: aktif
+                              ? const Color(0xFFF0F0F2)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _daftarChat[index],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF1C1C1E),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: _bukaProfile,
+                    child: const CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Color(0xFFF0F0F2),
+                      child: Icon(
+                        Icons.person,
+                        size: 18,
+                        color: Color(0xFF8E8E93),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+
+                  const Expanded(
+                    child: Text(
+                      'user@gmail.com',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: Color(0xFF8E8E93),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  GestureDetector(
+                    onTap: _bukaProfile,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFF8E8E93)),
+                      ),
+                      child: const Icon(
+                        Icons.settings,
+                        size: 18,
+                        color: Color(0xFF1C1C1E),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChatItem extends StatelessWidget {
-  const _ChatItem({
-    required this.title,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          decoration: BoxDecoration(
-            color: active ? _activeBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: _dark,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FooterRow extends StatelessWidget {
-  const _FooterRow({required this.onProfile, required this.onSettings});
-
-  final VoidCallback onProfile;
-  final VoidCallback onSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: onProfile,
-          child: const SizedBox(
-            width: 32,
-            height: 32,
-            child: CircleAvatar(
-              backgroundColor: _activeBg,
-              child: Icon(Icons.person, size: 18, color: _greys),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        const Expanded(
-          child: Text(
-            'user@gmail.com',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13.5, color: _greys),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _CircleButton(icon: Icons.settings, size: 20, onTap: onSettings),
-      ],
-    );
-  }
-}
-
-class _CircleButton extends StatelessWidget {
-  const _CircleButton({
-    required this.icon,
-    required this.onTap,
-    this.size = 20,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size + 10,
-      height: size + 10,
-      child: Material(
-        color: Colors.white,
-        shape: CircleBorder(side: const BorderSide(color: _greys)),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: Icon(icon, size: size * 0.8, color: _dark),
         ),
       ),
     );
