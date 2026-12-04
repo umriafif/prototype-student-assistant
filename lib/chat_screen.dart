@@ -1,254 +1,281 @@
 import 'package:flutter/material.dart';
 
 import 'signin_screen.dart';
-import 'signup_screen.dart';
-import 'widgets/sidebar_welcome.dart';
 
-const Color _panel = Color(0xFFFFFFFF);
-const Color _border = Color(0xFFE8E8EA);
-const Color _dark = Color(0xFF1C1C1E);
-const Color _mutedIcon = Color(0xFF3A3A3E);
-const Color _placeholderGrey = Color(0xFFC2C2C6);
-
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
   @override
+  State<ChatScreen> createState() => _ChatScreen();
+}
+
+class _ChatScreen extends State<ChatScreen> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _panel,
-      drawer: const SidebarWelcomeDrawer(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _Header(),
-            Divider(height: 1, thickness: 1, color: _border),
-            Expanded(child: _HeroCenter()),
-            _InputBar(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const _Hamburger(),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HeaderButton(
-                label: 'Sign in',
-                background: const Color(0xFFECECEE),
-                foreground: _dark,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SignInScreen(),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 8),
-              _HeaderButton(
-                label: 'Register',
-                background: _dark,
-                foreground: Colors.white,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SignUpScreen(),
-                    ),
-                  );
-                },
-              ),
-            ],
+      backgroundColor: Colors.white,
+      drawer: Drawer(
+        width: 280,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topRight: Radius.circular(4),
+            bottomRight: Radius.circular(4),
           ),
-        ],
-      ),
-    );
-  }
-}
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Student Assistant',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1C1C1E),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
 
-class _Hamburger extends StatelessWidget {
-  const _Hamburger();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey('hamburger'),
-      onTap: () => Scaffold.of(context).openDrawer(),
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 22,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < 3; i++) ...[
-              Container(
-                height: 2.2,
-                decoration: BoxDecoration(
-                  color: _dark,
-                  borderRadius: BorderRadius.circular(2),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF8E8E93)),
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          size: 18,
+                          color: Color(0xFF1C1C1E),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              if (i < 2) const SizedBox(height: 5),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
+                const SizedBox(height: 20),
 
-class _HeaderButton extends StatelessWidget {
-  const _HeaderButton({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    this.onTap,
-  });
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SignInScreen(),
+                      ),
+                    );
+                  },
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.grid_view_rounded,
+                        size: 20,
+                        color: Color(0xFF1C1C1E),
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'More Tools+',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1C1C1E),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
 
-  final String label;
-  final Color background;
-  final Color foreground;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: foreground,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroCenter extends StatelessWidget {
-  const _HeroCenter();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          // AppLogo(size: 80),
-          SizedBox(height: 22),
-          Text(
-            'Student Assistant',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: _dark,
-              letterSpacing: -0.5,
-            ),
-          ),
-          SizedBox(height: 6),
-          Text(
-            'New Chat',
-            style: TextStyle(fontSize: 15, color: Color(0xFF8E8E93)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InputBar extends StatelessWidget {
-  const _InputBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: _border)),
-      ),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(
-          color: _panel,
-          border: Border.all(color: _border),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0F14141E),
-              blurRadius: 20,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'What would you like to know?',
-              style: TextStyle(fontSize: 13.5, color: _placeholderGrey),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: const [
-                _ToolIcon(icon: Icons.image_outlined),
-                SizedBox(width: 18),
-                _ToolIcon(icon: Icons.code),
-                Spacer(),
-                _SendButton(),
+                const Text(
+                  'Chats',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF8E8E93),
+                  ),
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-}
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              icon: const Icon(Icons.menu, color: Colors.black),
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SignInScreen()),
+              );
+            },
+            style: TextButton.styleFrom(
+              backgroundColor: const Color(0xFFECECEE),
+              foregroundColor: const Color(0xFF1C1C1E),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            child: const Text('Sign in'),
+          ),
 
-class _ToolIcon extends StatelessWidget {
-  const _ToolIcon({required this.icon});
+          const SizedBox(width: 8),
 
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(icon, size: 18, color: _mutedIcon);
-  }
-}
-
-class _SendButton extends StatelessWidget {
-  const _SendButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: const BoxDecoration(
-        color: Color(0xFFE6E6E9),
-        shape: BoxShape.circle,
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SignInScreen()),
+              );
+            },
+            style: TextButton.styleFrom(
+              backgroundColor: const Color(0xFF1C1C1E),
+              foregroundColor: const Color(0xFFECECEE),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            child: const Text('Sign in'),
+          ),
+          const SizedBox(width: 12),
+        ],
       ),
-      child: const Icon(Icons.arrow_upward, size: 17, color: _dark),
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            children: [
+              const Divider(height: 1, thickness: 1, color: Color(0xFFE8E8EA)),
+
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Student Assistant',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1C1C1E),
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        'New Chat',
+                        style: TextStyle(color: Colors.grey, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              Padding(
+                padding: const EdgeInsetsGeometry.all(16),
+                child: Container(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    color: Colors.white,
+                    border: Border.all(color: Color(0xFFE8E8EA)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'What would you like to know?',
+                          hintStyle: TextStyle(
+                            color: Color(0xFFC2C2C6),
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                      ),
+
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => {},
+                            icon: const Icon(
+                              Icons.image_outlined,
+                              size: 20,
+                              color: Color(0xFFC2C2C6),
+                            ),
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          IconButton(
+                            onPressed: () => {},
+                            icon: const Icon(
+                              Icons.code,
+                              size: 20,
+                              color: Color(0xFFC2C2C6),
+                            ),
+                          ),
+
+                          const Spacer(),
+
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SignInScreen(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE6E6E9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.arrow_upward,
+                                size: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
