@@ -9,288 +9,389 @@ const Color _dark = Color(0xFF1C1C1E);
 const Color _searchBg = Color(0xFFEEEBF5);
 const Color _placeholderGrey = Color(0xFF8E8E93);
 const Color _linkBlue = Color(0xFF8AC0FF);
+const Color _textPrimary = Color(0xFF1D1B20);
 
-class JournalSearchScreen extends StatefulWidget {
+class JournalSearchScreen extends StatefulWidget{
   const JournalSearchScreen({super.key});
 
   @override
   State<JournalSearchScreen> createState() => _JournalSearchScreenState();
 }
 
-class _JournalSearchScreenState extends State<JournalSearchScreen> {
-  bool _isSearching = false;
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
+class _JournalSearchScreenState extends State<JournalSearchScreen>{
+  bool _isSubmitted = false;
 
-  void _activateSearch() {
-    setState(() {
-      _isSearching = true;
+  void _onChange() {    
+    Future.delayed(const Duration(seconds: 2), () {
+      setState(() {
+          _isSubmitted = true;
+        });
     });
-    _focusNode.requestFocus();
   }
 
-  void _deactivateSearch() {
+  void _onClose() {
     setState(() {
-      _isSearching = false;
-      _searchController.clear();
+      _isSubmitted = false;
     });
-    _focusNode.unfocus();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    _focusNode.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _panel,
-      drawer: const SidebarDrawer(),
+      drawer: SidebarDrawer(),
       body: SafeArea(
         child: Column(
           children: [
-            const _Header(),
-            const Divider(height: 1, thickness: 1, color: _border),
-            Expanded(
-              child: _isSearching
-                  ? _JournalResultView(
-                      controller: _searchController,
-                      focusNode: _focusNode,
-                      onBack: _deactivateSearch,
-                      onClear: _deactivateSearch,
-                    )
-                  : _JournalDefaultView(onSearchTap: _activateSearch),
-            ),
+            _Header(),
+            Divider(color: _dark, height: 1, thickness: 1),
+            Expanded(child: _isSubmitted ? _JournalResult(onClose: _onClose) : _JournalSearch(onChange: _onChange,))
           ],
-        ),
+        )
       ),
     );
   }
 }
 
-// ==================== HEADER ====================
-class _Header extends StatelessWidget {
+class _Header extends StatelessWidget{
   const _Header();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      padding: EdgeInsetsGeometry.fromLTRB(18, 14, 18, 14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const _Hamburger(),
+          IconButton(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: Icon(Icons.menu, size: 26, color: _dark,),
+          ),
           const Text(
             'Journal Search',
             style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF666666),
+              color: _dark,
             ),
           ),
           IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(Icons.account_circle, size: 28, color: _dark),
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-              );
-            },
-          ),
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+            }, 
+            icon: Icon(Icons.person, color: _dark, size: 26,),
+            style: ButtonStyle(
+
+            ),
+          )
         ],
       ),
     );
   }
 }
 
-class _Hamburger extends StatelessWidget {
-  const _Hamburger();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Scaffold.of(context).openDrawer();
-      },
-      child: const SizedBox(
-        width: 40,
-        height: 40,
-        child: Icon(Icons.menu, size: 32, color: _dark),
-      ),
-    );
-  }
-}
-
-// ==================== DEFAULT VIEW (Journal-default) ====================
-class _JournalDefaultView extends StatelessWidget {
-  const _JournalDefaultView({required this.onSearchTap});
-
-  final VoidCallback onSearchTap;
+class _JournalSearch extends StatelessWidget{
+  const _JournalSearch({required this.onChange});
+  final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsetsGeometry.all(18),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Logo Icon Figma Style
-          const Icon(Icons.widgets_outlined, size: 56, color: _dark),
-          const SizedBox(height: 16),
-          const Text(
-            'Journal Search\nAssistant',
-            textAlign: TextAlign.center,
+          Image.asset('./assets/icons/journal-search-icon.png', height: 80, width: 80),
+          SizedBox(height: 16,),
+          Text(
+            'Journal Search',
             style: TextStyle(
-              fontSize: 22,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: _dark,
-              height: 1.2,
+              color: _textPrimary
             ),
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'AI Student Assistant',
-            style: TextStyle(fontSize: 13, color: _placeholderGrey),
-          ),
-          const SizedBox(height: 24),
-          // Search Input Bar
-          GestureDetector(
-            onTap: onSearchTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: _searchBg,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.search, size: 20, color: _dark),
-                  SizedBox(width: 10),
-                  Text(
-                    'Search Journal',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF555555)),
-                  ),
-                ],
-              ),
+          SizedBox(height: 6,),
+          Text('AI Student Assistant',
+            style: TextStyle(
+              fontSize: 12,
             ),
           ),
+          SizedBox(
+            height: 16,
+          ),
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Search Journal',
+              border: ShapedInputBorder(shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.all(Radius.circular(100))), borderSide: BorderSide.none),
+              prefixIcon: Icon(Icons.search, color: _dark, size: 21,),
+              fillColor: _border,
+              filled: true,
+              
+            ),
+            onChanged: (value) {
+              onChange();
+            },
+            
+          )
         ],
       ),
     );
   }
 }
 
-// ==================== RESULT VIEW (Journal-result) ====================
-class _JournalResultView extends StatelessWidget {
-  const _JournalResultView({
-    required this.controller,
-    required this.focusNode,
-    required this.onBack,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final VoidCallback onBack;
-  final VoidCallback onClear;
+class _JournalResult extends StatelessWidget{
+  const _JournalResult({required this.onClose});
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Top Active Search Bar
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: _searchBg,
-              borderRadius: BorderRadius.circular(24),
+    return Padding(padding: 
+      EdgeInsetsGeometry.all(18),
+      child: ListView(
+        children: [
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Search Journal',
+              border: ShapedInputBorder(shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.all(Radius.circular(100))), borderSide: BorderSide.none),
+              prefixIcon: Icon(Icons.search, color: _dark, size: 21,),
+              fillColor: _border,
+              filled: true,
+              suffixIcon: IconButton(onPressed: () {onClose();}, icon: Icon(Icons.close, color: _dark,))
             ),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, size: 20, color: _dark),
-                  onPressed: onBack,
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    style: const TextStyle(fontSize: 14, color: _dark),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 8),
+            
+          ),
+          SizedBox(height: 16,),
+          Column(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Journal Name',
+                    style: TextStyle(
+                      color: _linkBlue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, size: 20, color: _dark),
-                  onPressed: onClear,
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // List Hasil Jurnal
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            itemCount: 8,
-            itemBuilder: (context, index) {
-              return const _JournalItem();
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ==================== JOURNAL ITEM WIDGET ====================
-class _JournalItem extends StatelessWidget {
-  const _JournalItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Journal',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: _dark,
-            ),
-          ),
-          const SizedBox(height: 2),
-          InkWell(
-            onTap: () {},
-            child: const Text(
-              'Journal Title',
-              style: TextStyle(
-                fontSize: 15,
-                color: _linkBlue,
-                decoration: TextDecoration.underline,
-                decorationColor: _linkBlue,
+                  SizedBox(height: 4),
+                  Text(
+                    'Penulis, Penulis - Tahun - Penerbit',
+                    style: TextStyle(
+                      color: Colors.lightGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel tristique velit, in tincidunt risus. Quisque eget arcu tortor. Donec quis lorem convallis, dictum justo.',
+                    style: TextStyle(
+                      color: _textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.link, color: _linkBlue, size: 16,),
+                      Text(
+                        ' Dirujuk 19jt Kali',
+                        style: TextStyle(
+                          color: _linkBlue,
+                          fontSize: 12,
+                        ),
+                      )
+                    ],
+                  )
+                ],
               ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Supporting line text, lorem ipsum dolor',
-            style: TextStyle(fontSize: 13, color: Color(0xFF666666)),
-          ),
+              Divider(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Journal Name',
+                    style: TextStyle(
+                      color: _linkBlue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Penulis, Penulis - Tahun - Penerbit',
+                    style: TextStyle(
+                      color: Colors.lightGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel tristique velit, in tincidunt risus. Quisque eget arcu tortor. Donec quis lorem convallis, dictum justo.',
+                    style: TextStyle(
+                      color: _textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.link, color: _linkBlue, size: 16,),
+                      Text(
+                        ' Dirujuk 19jt Kali',
+                        style: TextStyle(
+                          color: _linkBlue,
+                          fontSize: 12,
+                        ),
+                      )
+                    ],
+                  )
+                ],
+              ),
+              Divider(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Journal Name',
+                    style: TextStyle(
+                      color: _linkBlue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Penulis, Penulis - Tahun - Penerbit',
+                    style: TextStyle(
+                      color: Colors.lightGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel tristique velit, in tincidunt risus. Quisque eget arcu tortor. Donec quis lorem convallis, dictum justo.',
+                    style: TextStyle(
+                      color: _textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.link, color: _linkBlue, size: 16,),
+                      Text(
+                        ' Dirujuk 19jt Kali',
+                        style: TextStyle(
+                          color: _linkBlue,
+                          fontSize: 12,
+                        ),
+                      )
+                    ],
+                  )
+                ],
+              ),
+              Divider(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Journal Name',
+                    style: TextStyle(
+                      color: _linkBlue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Penulis, Penulis - Tahun - Penerbit',
+                    style: TextStyle(
+                      color: Colors.lightGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel tristique velit, in tincidunt risus. Quisque eget arcu tortor. Donec quis lorem convallis, dictum justo.',
+                    style: TextStyle(
+                      color: _textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.link, color: _linkBlue, size: 16,),
+                      Text(
+                        ' Dirujuk 19jt Kali',
+                        style: TextStyle(
+                          color: _linkBlue,
+                          fontSize: 12,
+                        ),
+                      )
+                    ],
+                  )
+                ],
+              ),
+              Divider(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Journal Name',
+                    style: TextStyle(
+                      color: _linkBlue,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Penulis, Penulis - Tahun - Penerbit',
+                    style: TextStyle(
+                      color: Colors.lightGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vel tristique velit, in tincidunt risus. Quisque eget arcu tortor. Donec quis lorem convallis, dictum justo.',
+                    style: TextStyle(
+                      color: _textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.link, color: _linkBlue, size: 16,),
+                      Text(
+                        ' Dirujuk 19jt Kali',
+                        style: TextStyle(
+                          color: _linkBlue,
+                          fontSize: 12,
+                        ),
+                      )
+                    ],
+                  )
+                ],
+              ),
+              Divider(),
+            ],
+          )
         ],
       ),
     );
