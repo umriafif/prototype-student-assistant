@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
 
-const Color _background = Color(0xFFF5F5F5);
-const Color _panel = Color(0xFFFFFFFF);
-const Color _border = Color(0xFFE7E7EC);
-const Color _dark = Color(0xFF1C1C1E);
-const Color _textPrimary = Color(0xFF1D1B20);
-
-const List<_AboutItemData> _aboutItems = [
-  _AboutItemData('Pusat bantuan'),
-  _AboutItemData('Ketentuan penggunaan'),
-  _AboutItemData('Kebijakan privasi'),
-  _AboutItemData('Lisensi'),
-];
+const Color background = Color(0xFFF5F5F5);
+const Color panel = Color(0xFFFFFFFF);
+const Color border = Color(0xFFE7E7EC);
+const Color dark = Color(0xFF1C1C1E);
+const Color textPrimary = Color(0xFF1D1B20);
 
 void main() {
   runApp(const AboutApp());
@@ -26,8 +19,8 @@ class AboutApp extends StatelessWidget {
       title: 'Tentang',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: _background,
-        colorScheme: ColorScheme.fromSeed(seedColor: _dark),
+        scaffoldBackgroundColor: background,
+        colorScheme: ColorScheme.fromSeed(seedColor: dark),
       ),
       home: const AboutScreen(),
     );
@@ -39,27 +32,62 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: panel,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: Container(
             width: 412,
-            height:
-                mediaQuery.size.height -
-                mediaQuery.padding.top -
-                mediaQuery.padding.bottom,
-            decoration: const BoxDecoration(color: _panel),
+            color: panel,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _TopBar(),
+                  // Header
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: border),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 18,
+                            color: dark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Text(
+                        'Tentang',
+                        style: TextStyle(
+                          color: textPrimary,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+
                   const SizedBox(height: 20),
-                  const _AboutList(),
+
+                  // Daftar Tentang
+                  aboutCard('Pusat bantuan'),
+                  const SizedBox(height: 12),
+                  aboutCard('Ketentuan penggunaan'),
+                  const SizedBox(height: 12),
+                  aboutCard('Kebijakan privasi'),
+                  const SizedBox(height: 12),
+                  aboutCard('Lisensi'),
                 ],
               ),
             ),
@@ -68,104 +96,25 @@ class AboutScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: () => Navigator.of(context).maybePop(),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: _panel,
-              border: Border.all(color: _border),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: _dark,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Text(
-            'Tentang',
-            style: TextStyle(
-              color: _textPrimary,
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AboutList extends StatelessWidget {
-  const _AboutList();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (int index = 0; index < _aboutItems.length; index++)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: index == _aboutItems.length - 1 ? 0 : 12,
-            ),
-            child: _AboutCard(title: _aboutItems[index].title),
-          ),
-      ],
-    );
-  }
-}
-
-class _AboutCard extends StatelessWidget {
-  const _AboutCard({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
+  // Fungsi Kartu
+  Widget aboutCard(String title) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _panel,
-        border: Border.all(color: _border),
-        borderRadius: BorderRadius.circular(20),
+        color: panel,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: _textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: textPrimary,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
-}
-
-class _AboutItemData {
-  const _AboutItemData(this.title);
-
-  final String title;
 }
