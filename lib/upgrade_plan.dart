@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-const Color _background = Color(0xFFF5F5F5);
-const Color _panel = Color(0xFFFFFFFF);
-const Color _border = Color(0xFFE7E7EC);
-const Color _dark = Color(0xFF1C1C1E);
-const Color _textPrimary = Color(0xFF1D1B20);
-const Color _textSecondary = Color(0xCC1D1B20);
+// Warna aplikasi
+const Color background = Color(0xFFF5F5F5);
+const Color panel = Color(0xFFFFFFFF);
+const Color border = Color(0xFFE7E7EC);
+const Color dark = Color(0xFF1C1C1E);
+const Color textPrimary = Color(0xFF1D1B20);
+const Color textSecondary = Color(0xCC1D1B20);
 
 void main() {
   runApp(const UpgradePlanApp());
@@ -20,8 +21,8 @@ class UpgradePlanApp extends StatelessWidget {
       title: 'Upgrade Paket',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: _background,
-        colorScheme: ColorScheme.fromSeed(seedColor: _dark),
+        scaffoldBackgroundColor: panel,
+        colorScheme: ColorScheme.fromSeed(seedColor: dark),
       ),
       home: const UpgradePlanScreen(),
     );
@@ -33,52 +34,76 @@ class UpgradePlanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: panel,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: Container(
             width: 412,
-            height:
-                mediaQuery.size.height -
-                mediaQuery.padding.top -
-                mediaQuery.padding.bottom,
-            decoration: const BoxDecoration(color: _panel),
+            color: panel,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _TopBar(),
+                  // Header
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: border),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 18,
+                            color: dark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
                   const SizedBox(height: 20),
+
+                  // Judul halaman
                   const Text(
                     'AI Student Assistant Pro',
                     style: TextStyle(
-                      color: _textPrimary,
+                      color: textPrimary,
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 20),
+
+                  // Tabel perbandingan fitur
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: _panel,
-                      border: Border.all(color: _border),
-                      borderRadius: BorderRadius.circular(20),
+                      color: panel,
+                      border: Border.all(color: border),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       children: [
+                        // Header tabel
                         const Row(
                           children: [
                             Expanded(
                               child: Text(
                                 'Fitur',
                                 style: TextStyle(
-                                  color: _textPrimary,
+                                  color: textPrimary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -86,12 +111,11 @@ class UpgradePlanScreen extends StatelessWidget {
                             ),
                             SizedBox(
                               width: 64,
-                              child: Align(
-                                alignment: Alignment.center,
+                              child: Center(
                                 child: Text(
                                   'Gratis',
                                   style: TextStyle(
-                                    color: _textPrimary,
+                                    color: textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -100,12 +124,11 @@ class UpgradePlanScreen extends StatelessWidget {
                             ),
                             SizedBox(
                               width: 64,
-                              child: Align(
-                                alignment: Alignment.center,
+                              child: Center(
                                 child: Text(
                                   'Pro',
                                   style: TextStyle(
-                                    color: _textPrimary,
+                                    color: textPrimary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -114,17 +137,20 @@ class UpgradePlanScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 16),
-                        const _FeatureRow('Model Dasar', freeCheck: true),
-                        const _FeatureRow('Lebih banyak pesan'),
-                        const _FeatureRow('Lebih banyak unggahan'),
-                        const _FeatureRow('Memori lebih panjang'),
+
+                        featureRow('Model Dasar', freeCheck: true),
+                        featureRow('Lebih banyak pesan'),
+                        featureRow('Lebih banyak unggahan'),
+                        featureRow('Memori lebih panjang'),
                       ],
                     ),
                   ),
 
                   const Spacer(),
 
+                  // Tombol upgrade
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
@@ -132,7 +158,7 @@ class UpgradePlanScreen extends StatelessWidget {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: _dark,
+                      color: dark,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: const Center(
@@ -156,83 +182,41 @@ class UpgradePlanScreen extends StatelessWidget {
   }
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+// Membuat baris fitur
+Widget featureRow(String label, {bool freeCheck = false}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Row(
       children: [
-        GestureDetector(
-          onTap: () => Navigator.of(context).maybePop(),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: _panel,
-              border: Border.all(color: _border),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: _dark,
-              ),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ),
-        const Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: SizedBox(width: 48, height: 48),
+
+        SizedBox(
+          width: 64,
+          child: Center(
+            child: Icon(
+              freeCheck ? Icons.check_rounded : Icons.remove_rounded,
+              size: 18,
+              color: dark,
+            ),
+          ),
+        ),
+
+        const SizedBox(
+          width: 64,
+          child: Center(
+            child: Icon(Icons.check_rounded, size: 18, color: dark),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FeatureRow extends StatelessWidget {
-  const _FeatureRow(this.label, {this.freeCheck = false});
-
-  final String label;
-  final bool freeCheck;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: _textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 64,
-            child: Center(
-              child: Icon(
-                freeCheck ? Icons.check_rounded : Icons.remove_rounded,
-                size: 18,
-                color: _dark,
-              ),
-            ),
-          ),
-          const SizedBox(
-            width: 64,
-            child: Center(
-              child: Icon(Icons.check_rounded, size: 18, color: _dark),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
