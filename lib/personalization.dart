@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Warna aplikasi
 const Color background = Color(0xFFF5F5F5);
 const Color panel = Color(0xFFFFFFFF);
 const Color border = Color(0xFFE7E7EC);
